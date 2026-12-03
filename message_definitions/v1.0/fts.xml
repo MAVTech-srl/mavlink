@@ -84,6 +84,21 @@
       <entry value="32" name="FTS_CELLULAR_VALID_OPERATOR"/>
       <entry value="64" name="FTS_CELLULAR_VALID_RAT"/>
     </enum>
+    <enum name="FTS_CELLULAR_CONFIG_RESULT">
+      <description>Result of an FTS cellular configuration update.</description>
+      <entry value="0" name="FTS_CELLULAR_CONFIG_ACCEPTED">
+        <description>The APN was validated and stored.</description>
+      </entry>
+      <entry value="1" name="FTS_CELLULAR_CONFIG_REJECTED_STATE">
+        <description>The update was rejected because FTS Air was already TERMINATED.</description>
+      </entry>
+      <entry value="2" name="FTS_CELLULAR_CONFIG_INVALID_APN">
+        <description>The APN was empty, too long, unterminated, or contained an invalid label.</description>
+      </entry>
+      <entry value="3" name="FTS_CELLULAR_CONFIG_STORAGE_ERROR">
+        <description>The APN could not be committed to persistent storage.</description>
+      </entry>
+    </enum>
   </enums>
   <messages>
     <message id="52610" name="FTS_STATUS">
@@ -123,6 +138,26 @@
       <field type="int16_t" name="snr_db" units="dB">SNR of the latest authenticated Ground packet, or INT16_MIN when unavailable.</field>
       <field type="uint8_t" name="link_state" enum="FTS_GROUND_LINK">Detailed state of the authenticated Ground link.</field>
       <field type="uint8_t" name="valid_flags" enum="FTS_GROUND_VALID_FLAGS">Validity flags for identity and radio measurements.</field>
+    </message>
+    <message id="52613" name="FTS_CELLULAR_CONFIG">
+      <description>Current user-configurable cellular settings reported by FTS Air. Request with MAV_CMD_REQUEST_MESSAGE.</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Time since FTS Air boot.</field>
+      <field type="uint32_t" name="generation">Persistent configuration generation. Increased after every accepted change.</field>
+      <field type="char[64]" name="apn">Null-terminated cellular access point name currently used by FTS Air.</field>
+    </message>
+    <message id="52614" name="FTS_SET_CELLULAR_CONFIG">
+      <description>Set the cellular APN on FTS Air. The request is accepted while FTS Air is SAFE or ARMED.</description>
+      <field type="uint32_t" name="transaction_id">Sender-defined identifier echoed by FTS_CELLULAR_CONFIG_ACK.</field>
+      <field type="uint8_t" name="target_system">System ID of the target vehicle, or zero to address any system.</field>
+      <field type="uint8_t" name="target_component">Component ID of FTS Air, or zero to address any component.</field>
+      <field type="char[64]" name="apn">Null-terminated cellular access point name to validate and store.</field>
+    </message>
+    <message id="52615" name="FTS_CELLULAR_CONFIG_ACK">
+      <description>Result of applying FTS_SET_CELLULAR_CONFIG.</description>
+      <field type="uint32_t" name="transaction_id">Transaction identifier from the corresponding request.</field>
+      <field type="uint32_t" name="generation">Current persistent configuration generation.</field>
+      <field type="uint8_t" name="result" enum="FTS_CELLULAR_CONFIG_RESULT">Result of the update.</field>
+      <field type="char[64]" name="apn">Null-terminated APN active after processing the request.</field>
     </message>
   </messages>
 </mavlink>
