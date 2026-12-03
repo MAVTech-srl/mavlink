@@ -30,6 +30,55 @@
         <description>The ground link is lost.</description>
       </entry>
     </enum>
+    <enum name="FTS_CELLULAR_REGISTRATION">
+      <description>3GPP packet-domain registration state reported by the cellular modem.</description>
+      <entry value="0" name="FTS_CELLULAR_REGISTRATION_NOT_REGISTERED">
+        <description>Not registered and not currently searching.</description>
+      </entry>
+      <entry value="1" name="FTS_CELLULAR_REGISTRATION_HOME">
+        <description>Registered on the home network.</description>
+      </entry>
+      <entry value="2" name="FTS_CELLULAR_REGISTRATION_SEARCHING">
+        <description>Searching for a network.</description>
+      </entry>
+      <entry value="3" name="FTS_CELLULAR_REGISTRATION_DENIED">
+        <description>Registration was denied.</description>
+      </entry>
+      <entry value="4" name="FTS_CELLULAR_REGISTRATION_UNKNOWN">
+        <description>Registration state is unknown.</description>
+      </entry>
+      <entry value="5" name="FTS_CELLULAR_REGISTRATION_ROAMING">
+        <description>Registered while roaming.</description>
+      </entry>
+    </enum>
+    <enum name="FTS_CELLULAR_RAT">
+      <description>Cellular radio access technology.</description>
+      <entry value="0" name="FTS_CELLULAR_RAT_UNKNOWN"/>
+      <entry value="1" name="FTS_CELLULAR_RAT_GSM"/>
+      <entry value="2" name="FTS_CELLULAR_RAT_UMTS"/>
+      <entry value="3" name="FTS_CELLULAR_RAT_LTE"/>
+      <entry value="4" name="FTS_CELLULAR_RAT_LTE_M"/>
+      <entry value="5" name="FTS_CELLULAR_RAT_NB_IOT"/>
+      <entry value="6" name="FTS_CELLULAR_RAT_NR5G"/>
+    </enum>
+    <enum name="FTS_CELLULAR_LINK_FLAGS" bitmask="true">
+      <description>Operational state of each layer of the FTS Air cellular connection.</description>
+      <entry value="1" name="FTS_CELLULAR_LINK_REGISTERED"/>
+      <entry value="2" name="FTS_CELLULAR_LINK_CONTEXT_ACTIVE"/>
+      <entry value="4" name="FTS_CELLULAR_LINK_TCP_CONNECTED"/>
+      <entry value="8" name="FTS_CELLULAR_LINK_TLS_CONNECTED"/>
+      <entry value="16" name="FTS_CELLULAR_LINK_MQTT_CONNECTED"/>
+    </enum>
+    <enum name="FTS_CELLULAR_VALID_FLAGS" bitmask="true">
+      <description>Indicates which optional cellular measurements and identifiers are valid.</description>
+      <entry value="1" name="FTS_CELLULAR_VALID_RSSI"/>
+      <entry value="2" name="FTS_CELLULAR_VALID_RSRP"/>
+      <entry value="4" name="FTS_CELLULAR_VALID_RSRQ"/>
+      <entry value="8" name="FTS_CELLULAR_VALID_SINR"/>
+      <entry value="16" name="FTS_CELLULAR_VALID_CELL_ID"/>
+      <entry value="32" name="FTS_CELLULAR_VALID_OPERATOR"/>
+      <entry value="64" name="FTS_CELLULAR_VALID_RAT"/>
+    </enum>
   </enums>
   <messages>
     <message id="52610" name="FTS_STATUS">
@@ -37,6 +86,25 @@
       <field type="uint32_t" name="time_boot_ms" units="ms">Time since FTS Air boot. A discontinuity can be used to detect an FTS Air restart.</field>
       <field type="uint8_t" name="fts_state" enum="FTS_STATE">Current operating state of FTS Air.</field>
       <field type="uint8_t" name="ground_link" enum="FTS_GROUND_LINK">State of the LoRa ground link as observed by FTS Air.</field>
+    </message>
+    <message id="52611" name="FTS_CELLULAR_STATUS">
+      <description>Cellular radio and cloud-link status reported by FTS Air.</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Time since FTS Air boot.</field>
+      <field type="uint32_t" name="signal_age_ms" units="ms">Age of the most recent valid radio measurement, or UINT32_MAX when unavailable.</field>
+      <field type="uint32_t" name="tx_bytes" units="bytes">TCP socket payload bytes sent since boot.</field>
+      <field type="uint32_t" name="rx_bytes" units="bytes">TCP socket payload bytes received since boot.</field>
+      <field type="uint32_t" name="cell_id">Serving cell identifier, or UINT32_MAX when unavailable.</field>
+      <field type="float" name="rssi_dbm" units="dBm">Received signal strength, or NaN when unavailable.</field>
+      <field type="float" name="rsrp_dbm" units="dBm">Reference signal received power, or NaN when unavailable.</field>
+      <field type="float" name="rsrq_db" units="dB">Reference signal received quality, or NaN when unavailable.</field>
+      <field type="float" name="sinr_db" units="dB">Signal-to-interference-plus-noise ratio, or NaN when unavailable.</field>
+      <field type="uint16_t" name="tac">Tracking area code, or UINT16_MAX when unavailable.</field>
+      <field type="uint16_t" name="mcc">Mobile country code, or UINT16_MAX when unavailable.</field>
+      <field type="uint16_t" name="mnc">Mobile network code, or UINT16_MAX when unavailable.</field>
+      <field type="uint16_t" name="link_flags" enum="FTS_CELLULAR_LINK_FLAGS">Operational state flags for the cellular and cloud connection.</field>
+      <field type="uint16_t" name="valid_flags" enum="FTS_CELLULAR_VALID_FLAGS">Validity flags for optional measurements and identifiers.</field>
+      <field type="uint8_t" name="registration" enum="FTS_CELLULAR_REGISTRATION">Current packet-domain registration state.</field>
+      <field type="uint8_t" name="radio_access" enum="FTS_CELLULAR_RAT">Current radio access technology.</field>
     </message>
   </messages>
 </mavlink>
