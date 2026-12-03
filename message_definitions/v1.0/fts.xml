@@ -30,6 +30,11 @@
         <description>The ground link is lost.</description>
       </entry>
     </enum>
+    <enum name="FTS_GROUND_VALID_FLAGS" bitmask="true">
+      <description>Indicates which fields of FTS_GROUND_LINK_STATUS are valid.</description>
+      <entry value="1" name="FTS_GROUND_VALID_IDENTITY"/>
+      <entry value="2" name="FTS_GROUND_VALID_SIGNAL"/>
+    </enum>
     <enum name="FTS_CELLULAR_REGISTRATION">
       <description>3GPP packet-domain registration state reported by the cellular modem.</description>
       <entry value="0" name="FTS_CELLULAR_REGISTRATION_NOT_REGISTERED">
@@ -84,8 +89,10 @@
     <message id="52610" name="FTS_STATUS">
       <description>Status reported by FTS Air.</description>
       <field type="uint32_t" name="time_boot_ms" units="ms">Time since FTS Air boot. A discontinuity can be used to detect an FTS Air restart.</field>
+      <field type="uint32_t" name="fts_id">FTS Air identifier encoded as four ASCII bytes, or UINT32_MAX when unavailable.</field>
       <field type="uint8_t" name="fts_state" enum="FTS_STATE">Current operating state of FTS Air.</field>
-      <field type="uint8_t" name="ground_link" enum="FTS_GROUND_LINK">State of the LoRa ground link as observed by FTS Air.</field>
+      <field type="uint8_t" name="ground_connected">Whether an authenticated FTS Ground link is currently available.</field>
+      <field type="uint8_t" name="server_connected">Whether the FTS Air MQTT session with the server is online.</field>
     </message>
     <message id="52611" name="FTS_CELLULAR_STATUS">
       <description>Cellular radio and cloud-link status reported by FTS Air.</description>
@@ -105,6 +112,17 @@
       <field type="uint16_t" name="valid_flags" enum="FTS_CELLULAR_VALID_FLAGS">Validity flags for optional measurements and identifiers.</field>
       <field type="uint8_t" name="registration" enum="FTS_CELLULAR_REGISTRATION">Current packet-domain registration state.</field>
       <field type="uint8_t" name="radio_access" enum="FTS_CELLULAR_RAT">Current radio access technology.</field>
+    </message>
+    <message id="52612" name="FTS_GROUND_LINK_STATUS">
+      <description>Identity and LoRa link quality of the FTS Ground paired with this FTS Air.</description>
+      <field type="uint32_t" name="time_boot_ms" units="ms">Time since FTS Air boot.</field>
+      <field type="uint32_t" name="ground_id">FTS Ground identifier encoded as four ASCII bytes, or UINT32_MAX when unavailable.</field>
+      <field type="uint32_t" name="last_rx_age_ms" units="ms">Age of the latest authenticated Ground packet, or UINT32_MAX when unavailable.</field>
+      <field type="uint32_t" name="rx_packets">Number of authenticated Ground heartbeat packets received since boot.</field>
+      <field type="int16_t" name="rssi_dbm" units="dBm">RSSI of the latest authenticated Ground packet, or INT16_MIN when unavailable.</field>
+      <field type="int16_t" name="snr_db" units="dB">SNR of the latest authenticated Ground packet, or INT16_MIN when unavailable.</field>
+      <field type="uint8_t" name="link_state" enum="FTS_GROUND_LINK">Detailed state of the authenticated Ground link.</field>
+      <field type="uint8_t" name="valid_flags" enum="FTS_GROUND_VALID_FLAGS">Validity flags for identity and radio measurements.</field>
     </message>
   </messages>
 </mavlink>
